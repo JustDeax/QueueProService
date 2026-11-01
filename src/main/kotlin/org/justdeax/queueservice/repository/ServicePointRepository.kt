@@ -11,7 +11,14 @@ class ServicePointRepository {
         return point
     }
 
+    fun update(point: ServicePoint): ServicePoint = save(point)
+
     fun findById(id: String): ServicePoint? = storage[id]
 
     fun findAll(): List<ServicePoint> = storage.values.toList()
+
+    fun findByOrganizationId(orgId: String): List<ServicePoint> =
+        storage.values.filter { it.organizationId == orgId }
+
+    fun deleteById(id: String): Boolean = storage.remove(id) != null
 }
