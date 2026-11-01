@@ -1,5 +1,6 @@
 plugins {
     kotlin("jvm") version "2.4.20"
+    application
 }
 
 group = "org.justdeax"
@@ -13,8 +14,16 @@ dependencies {
     testImplementation(kotlin("test"))
 }
 
+application {
+    mainClass.set("org.justdeax.queueservice.MainKt")
+}
+
 kotlin {
     jvmToolchain(21)
+}
+
+tasks.named<JavaExec>("run") {
+    standardInput = System.`in`
 }
 
 tasks.test {
