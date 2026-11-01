@@ -3,11 +3,13 @@ package org.justdeax.queueservice.cli
 import org.justdeax.queueservice.domain.ServicePoint
 import org.justdeax.queueservice.service.ServicePointService
 import org.justdeax.queueservice.service.TicketService
+import org.justdeax.queueservice.service.VirtualClock
 import java.util.Scanner
 
 class QueueCli(
     private val pointService: ServicePointService, private val ticketService: TicketService,
-    private val actions: CliActions, private val scanner: Scanner = Scanner(System.`in`)
+    private val actions: CliActions, private val clock: VirtualClock,
+    private val scanner: Scanner = Scanner(System.`in`)
 ) {
     fun start() {
         var cur = pointService.getAll().firstOrNull() ?: pointService.register("Desk 1")
@@ -20,6 +22,7 @@ class QueueCli(
                 "5" -> actions.completeServing(cur)
                 "6" -> QueuePrinter.printQueue(cur.name, ticketService.getQueue(cur.id))
                 "7" -> cur = newPoint()
+                "8" -> actions.advanceTime(cur)
                 "0" -> return println("Goodbye!")
                 else -> println("Invalid option.")
             }
@@ -27,7 +30,7 @@ class QueueCli(
     }
 
     private fun prompt(name: String): Boolean {
-        print("\n[$name] 1:Issue 2:Call 3:Serve 4:Delay 5:Complete 6:Queue 7:NewDesk 0:Exit\n> ")
+        print("\n[Clock: ${clock.now()} | $name] 1:Issue 2:Call 3:Serve 4:Delay 5:Complete 6:Queue 7:NewDesk 8:Advance 0:Exit\n> ")
         return scanner.hasNextLine()
     }
 

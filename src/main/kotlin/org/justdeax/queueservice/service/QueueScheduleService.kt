@@ -27,10 +27,10 @@ class QueueScheduleService(private val repository: TicketRepository) {
         val active = repository.findByServicePointId(point.id)
             .filter { it.status != TicketStatus.COMPLETED && it.status != TicketStatus.CANCELLED }
         val slots = mutableListOf<LocalTime>()
-        var slot = fromTime
+        var slot = point.openingTime
         while (!slot.isAfter(point.closingTime.minusMinutes(point.slotDurationMinutes))) {
             val end = slot.plusMinutes(point.slotDurationMinutes)
-            if (active.none { it.estimatedStartTime.isBefore(end) && slot.isBefore(it.estimatedEndTime) }) slots.add(slot)
+            if (!slot.isBefore(fromTime) && active.none { it.estimatedStartTime.isBefore(end) && slot.isBefore(it.estimatedEndTime) }) slots.add(slot)
             slot = end
         }
         return slots

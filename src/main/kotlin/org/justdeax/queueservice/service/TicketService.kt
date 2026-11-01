@@ -7,11 +7,11 @@ import java.time.LocalTime
 import java.util.UUID
 
 class TicketService(
-    private val repo: TicketRepository,
-    private val scheduler: QueueScheduleService
+    private val repo: TicketRepository, private val scheduler: QueueScheduleService,
+    private val clock: VirtualClock = VirtualClock()
 ) {
     fun issueTicket(point: ServicePoint, client: String, preferredTime: LocalTime? = null): Ticket {
-        val slots = scheduler.getAvailableSlots(point)
+        val slots = scheduler.getAvailableSlots(point, clock.now())
         val startTime = if (preferredTime != null && slots.contains(preferredTime)) preferredTime
             else slots.firstOrNull() ?: error("No available slots for ${point.name}")
         val ticket = Ticket(
