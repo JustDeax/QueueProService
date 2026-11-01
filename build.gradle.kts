@@ -11,6 +11,7 @@ repositories {
 }
 
 dependencies {
+    implementation("com.github.pengrad:java-telegram-bot-api:7.11.0")
     testImplementation(kotlin("test"))
 }
 

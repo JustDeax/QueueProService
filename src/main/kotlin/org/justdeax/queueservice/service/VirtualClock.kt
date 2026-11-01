@@ -18,8 +18,4 @@ class VirtualClock(
         current = current.plusDays(days)
         return current
     }
-
-    fun setTime(time: LocalDateTime) {
-        current = time
-    }
 }

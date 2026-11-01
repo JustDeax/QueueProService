@@ -13,8 +13,6 @@ class TicketRepository {
 
     fun findById(id: String): Ticket? = storage[id]
 
-    fun findAll(): List<Ticket> = storage.values.toList()
-
     fun findByServicePointId(pointId: String): List<Ticket> =
         storage.values.filter { it.servicePointId == pointId }
 

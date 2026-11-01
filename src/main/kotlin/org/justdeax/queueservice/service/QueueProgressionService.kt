@@ -9,7 +9,6 @@ class QueueProgressionService(
 ) {
     private val listeners = CopyOnWriteArrayList<QueueEventListener>()
     fun addListener(l: QueueEventListener) = listeners.add(l)
-    fun removeListener(l: QueueEventListener) = listeners.remove(l)
     private fun emit(e: QueueEvent) = listeners.forEach { runCatching { it.onEvent(e) } }
 
     fun callNext(pointId: String, earlyBufferMinutes: Long = 5): CallResult {

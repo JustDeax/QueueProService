@@ -1,7 +1,6 @@
 package org.justdeax.queueservice.service
 
 import org.justdeax.queueservice.domain.Ticket
-import org.justdeax.queueservice.repository.ServicePointRepository
 import java.util.concurrent.*
 
 class QueueSupervisor(
@@ -10,12 +9,8 @@ class QueueSupervisor(
     private val timeoutMinutes: Long = 10,
     private val period: Long = 10,
     private val unit: TimeUnit = TimeUnit.SECONDS,
-    private val initialDelay: Long = period,
-    private val clock: AppClock = SystemClock
+    private val initialDelay: Long = period
 ) {
-    constructor(repo: ServicePointRepository, prog: QueueProgressionService, timeout: Long = 10, per: Long = 10, u: TimeUnit = TimeUnit.SECONDS, init: Long = per, clk: AppClock = SystemClock) :
-        this(ServicePointService(repo), prog, timeout, per, u, init, clk)
-
     private var executor: ScheduledExecutorService? = null
     val isRunning: Boolean get() = executor?.let { !it.isShutdown } ?: false
 

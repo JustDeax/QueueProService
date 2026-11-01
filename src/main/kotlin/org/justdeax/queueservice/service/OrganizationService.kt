@@ -11,6 +11,4 @@ class OrganizationService(private val repository: OrganizationRepository) {
     fun getById(id: String): Organization? = repository.findById(id)
 
     fun getAll(): List<Organization> = repository.findAll()
-
-    fun delete(id: String): Boolean = repository.deleteById(id)
 }

@@ -19,7 +19,7 @@ class VirtualClockTimeoutTest {
         val desk = pointService.register("Desk 1", 15)
         val today = clock.now().toLocalDate()
 
-        val t1 = ticketService.issueTicket(desk, "Alice")
+        ticketService.issueTicket(desk, "Alice")
         val called = (progression.callNext(desk.id) as CallResult.Success).ticket
         assertEquals(today.atTime(9, 0), called.calledAt)
 
