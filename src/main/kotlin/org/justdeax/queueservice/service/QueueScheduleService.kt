@@ -6,7 +6,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 class QueueScheduleService(
-    private val repository: TicketRepository, private val clock: VirtualClock = VirtualClock()
+    private val repository: TicketRepository, private val clock: AppClock = VirtualClock()
 ) {
     fun syncQueue(pointId: String) {
         var lastEnd: LocalDateTime? = null

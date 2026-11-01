@@ -6,8 +6,8 @@ import java.time.LocalTime
 
 class VirtualClock(
     private var current: LocalDateTime = LocalDate.now().atTime(LocalTime.of(9, 0))
-) {
-    fun now(): LocalDateTime = current
+) : AppClock {
+    override fun now(): LocalDateTime = current
 
     fun advanceMinutes(minutes: Long): LocalDateTime {
         current = current.plusMinutes(minutes)

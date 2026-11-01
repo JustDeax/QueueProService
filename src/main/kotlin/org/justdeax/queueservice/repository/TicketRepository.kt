@@ -1,6 +1,6 @@
 package org.justdeax.queueservice.repository
 
-import org.justdeax.queueservice.domain.Ticket
+import org.justdeax.queueservice.domain.*
 import java.util.concurrent.ConcurrentHashMap
 
 class TicketRepository {
@@ -17,4 +17,8 @@ class TicketRepository {
 
     fun findByServicePointId(pointId: String): List<Ticket> =
         storage.values.filter { it.servicePointId == pointId }
+
+    fun findActiveByChatId(chatId: Long): List<Ticket> = storage.values.filter {
+        it.chatId == chatId && (it.status == TicketStatus.WAITING || it.status == TicketStatus.CALLED || it.status == TicketStatus.SERVING)
+    }
 }

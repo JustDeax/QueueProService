@@ -5,7 +5,7 @@ import org.justdeax.queueservice.repository.TicketRepository
 import java.util.concurrent.CopyOnWriteArrayList
 
 class QueueProgressionService(
-    private val repo: TicketRepository, private val scheduler: QueueScheduleService, private val clock: VirtualClock = VirtualClock()
+    private val repo: TicketRepository, private val scheduler: QueueScheduleService, private val clock: AppClock = VirtualClock()
 ) {
     private val listeners = CopyOnWriteArrayList<QueueEventListener>()
     fun addListener(l: QueueEventListener) = listeners.add(l)
