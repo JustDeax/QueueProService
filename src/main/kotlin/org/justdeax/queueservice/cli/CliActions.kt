@@ -6,8 +6,11 @@ import java.time.LocalTime
 import java.util.Scanner
 
 class CliActions(
-    private val ticketService: TicketService, private val progressionService: QueueProgressionService,
-    private val scheduler: QueueScheduleService, private val clock: VirtualClock, private val scanner: Scanner
+    private val ticketService: TicketService,
+    private val progressionService: QueueProgressionService,
+    private val scheduler: QueueScheduleService,
+    private val clock: VirtualClock,
+    private val scanner: Scanner
 ) {
     fun issueTicket(point: ServicePoint) {
         val slots = scheduler.getAvailableSlots(point, clock.now()).take(5)

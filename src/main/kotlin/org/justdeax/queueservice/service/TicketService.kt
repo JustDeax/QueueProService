@@ -7,7 +7,8 @@ import java.time.LocalTime
 import java.util.UUID
 
 class TicketService(
-    private val repo: TicketRepository, private val scheduler: QueueScheduleService,
+    private val repo: TicketRepository,
+    private val scheduler: QueueScheduleService,
     private val clock: VirtualClock = VirtualClock()
 ) {
     fun issueTicket(point: ServicePoint, client: String, preferredTime: LocalTime? = null): Ticket {

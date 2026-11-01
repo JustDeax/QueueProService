@@ -30,7 +30,7 @@ class QueueCli(
     }
 
     private fun prompt(name: String): Boolean {
-        print("\n[Clock: ${clock.now()} | $name] 1:Issue 2:Call 3:Serve 4:Delay 5:Complete 6:Queue 7:NewDesk 8:Advance 0:Exit\n> ")
+        print("\n[${clock.now()} | $name] 1:Issue 2:Call 3:Serve 4:Delay 5:Complete 6:Queue 7:NewDesk 8:Advance 0:Exit\n> ")
         return scanner.hasNextLine()
     }
 
