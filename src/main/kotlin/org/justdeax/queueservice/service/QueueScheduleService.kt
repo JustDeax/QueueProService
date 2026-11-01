@@ -10,13 +10,14 @@ class QueueScheduleService(private val repository: TicketRepository) {
         val tickets = repository.findByServicePointId(pointId).sortedBy { it.scheduledStartTime }
         var lastEnd: LocalTime? = null
         tickets.forEach { ticket ->
-            val updated = if (ticket.status == TicketStatus.COMPLETED || ticket.status == TicketStatus.CANCELLED) {
-                lastEnd = ticket.estimatedEndTime
-                ticket
-            } else {
-                val prev = lastEnd
-                val start = if (prev != null && prev.isAfter(ticket.scheduledStartTime)) prev else ticket.scheduledStartTime
-                ticket.copy(estimatedStartTime = start).also { lastEnd = it.estimatedEndTime }
+            val updated = when (ticket.status) {
+                TicketStatus.CANCELLED -> ticket
+                TicketStatus.COMPLETED -> ticket.also { lastEnd = it.estimatedEndTime }
+                else -> {
+                    val prev = lastEnd
+                    val start = if (prev != null && prev.isAfter(ticket.scheduledStartTime)) prev else ticket.scheduledStartTime
+                    ticket.copy(estimatedStartTime = start).also { lastEnd = it.estimatedEndTime }
+                }
             }
             repository.save(updated)
         }

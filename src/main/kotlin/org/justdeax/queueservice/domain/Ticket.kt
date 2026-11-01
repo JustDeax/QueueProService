@@ -11,7 +11,8 @@ data class Ticket(
     val scheduledStartTime: LocalTime,
     val estimatedStartTime: LocalTime = scheduledStartTime,
     val durationMinutes: Long = 15,
-    val delayMinutes: Long = 0
+    val delayMinutes: Long = 0,
+    val calledAt: LocalTime? = null
 ) {
     val estimatedEndTime: LocalTime
         get() = estimatedStartTime.plusMinutes(durationMinutes + delayMinutes)
