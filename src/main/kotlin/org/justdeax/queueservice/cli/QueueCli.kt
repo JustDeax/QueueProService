@@ -28,14 +28,11 @@ class QueueCli(
             }
         }
     }
-
     private fun prompt(name: String): Boolean {
-        print("\n[${clock.now()} | $name] 1:Issue 2:Call 3:Serve 4:Delay 5:Complete 6:Queue 7:NewDesk 8:Advance 0:Exit\n> ")
+        print("\n[Clock: ${clock.now()} | $name] 1:Issue 2:Call 3:Serve 4:Delay 5:Complete 6:Queue 7:NewDesk 8:Advance 0:Exit\n> ")
         return scanner.hasNextLine()
     }
-
     private fun newPoint(): ServicePoint {
-        print("Desk name: ")
-        return pointService.register((if (scanner.hasNextLine()) scanner.nextLine().trim() else "").ifEmpty { "Desk 2" })
+        print("Desk name: "); return pointService.register((if (scanner.hasNextLine()) scanner.nextLine().trim() else "").ifEmpty { "Desk 2" })
     }
 }
