@@ -1,11 +1,7 @@
 package org.justdeax.queueservice
 
-import org.justdeax.queueservice.repository.ServicePointRepository
-import org.justdeax.queueservice.repository.TicketRepository
-import org.justdeax.queueservice.service.QueueScheduleService
-import org.justdeax.queueservice.service.ServicePointService
-import org.justdeax.queueservice.service.TicketService
-import java.time.LocalTime
+import org.justdeax.queueservice.repository.*
+import org.justdeax.queueservice.service.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -13,23 +9,25 @@ import kotlin.test.assertTrue
 class SlotAvailabilityTest {
     @Test
     fun testPreferredAndAvailableSlots() {
+        val clock = VirtualClock()
         val ticketRepo = TicketRepository()
-        val scheduler = QueueScheduleService(ticketRepo)
+        val scheduler = QueueScheduleService(ticketRepo, clock)
         val pointService = ServicePointService(ServicePointRepository())
-        val ticketService = TicketService(ticketRepo, scheduler)
+        val ticketService = TicketService(ticketRepo, scheduler, clock)
         val desk = pointService.register("Desk 1", 15)
+        val today = clock.now().toLocalDate()
 
-        val slotsBefore = scheduler.getAvailableSlots(desk)
-        assertEquals(LocalTime.of(9, 0), slotsBefore.first())
-        assertEquals(LocalTime.of(17, 45), slotsBefore.last())
+        val slotsBefore = scheduler.getAvailableSlots(desk, today)
+        assertEquals(today.atTime(9, 0), slotsBefore.first())
+        assertEquals(today.atTime(17, 45), slotsBefore.last())
 
-        val t1 = ticketService.issueTicket(desk, "Alice", LocalTime.of(10, 0))
-        assertEquals(LocalTime.of(10, 0), t1.scheduledStartTime)
+        val t1 = ticketService.issueTicket(desk, "Alice", today.atTime(10, 0))
+        assertEquals(today.atTime(10, 0), t1.scheduledStartTime)
 
-        val slotsAfter = scheduler.getAvailableSlots(desk)
-        assertTrue(LocalTime.of(10, 0) !in slotsAfter)
+        val slotsAfter = scheduler.getAvailableSlots(desk, today)
+        assertTrue(today.atTime(10, 0) !in slotsAfter)
 
-        val t2 = ticketService.issueTicket(desk, "Bob", LocalTime.of(10, 0))
-        assertEquals(LocalTime.of(9, 0), t2.scheduledStartTime)
+        val t2 = ticketService.issueTicket(desk, "Bob", today.atTime(10, 0))
+        assertEquals(today.atTime(9, 0), t2.scheduledStartTime)
     }
 }

@@ -19,7 +19,7 @@ class CliApp(
             val clock = VirtualClock()
             val pointRepo = ServicePointRepository()
             val ticketRepo = TicketRepository()
-            val scheduler = QueueScheduleService(ticketRepo)
+            val scheduler = QueueScheduleService(ticketRepo, clock)
             val pointService = ServicePointService(pointRepo)
             val ticketService = TicketService(ticketRepo, scheduler, clock)
             val progression = QueueProgressionService(ticketRepo, scheduler, clock)

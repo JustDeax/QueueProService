@@ -3,7 +3,6 @@ package org.justdeax.queueservice
 import org.justdeax.queueservice.domain.CallResult
 import org.justdeax.queueservice.repository.*
 import org.justdeax.queueservice.service.*
-import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -11,13 +10,14 @@ import kotlin.test.assertTrue
 class CallProgressionResultTest {
     @Test
     fun testCallResultVariants() {
-        val clock = VirtualClock(LocalTime.of(9, 0))
+        val clock = VirtualClock()
         val ticketRepo = TicketRepository()
-        val scheduler = QueueScheduleService(ticketRepo)
+        val scheduler = QueueScheduleService(ticketRepo, clock)
         val pointService = ServicePointService(ServicePointRepository())
         val ticketService = TicketService(ticketRepo, scheduler, clock)
         val progression = QueueProgressionService(ticketRepo, scheduler, clock)
         val desk = pointService.register("Desk 1", 15)
+        val today = clock.now().toLocalDate()
 
         assertEquals(CallResult.QueueEmpty, progression.callNext(desk.id))
         ticketService.issueTicket(desk, "Alice")
@@ -31,7 +31,7 @@ class CallProgressionResultTest {
 
         progression.completeServing(desk.id)
         val tooEarly = progression.callNext(desk.id) as CallResult.TooEarly
-        assertEquals(LocalTime.of(9, 10), tooEarly.earliestCallTime)
+        assertEquals(today.atTime(9, 10), tooEarly.earliestCallTime)
 
         clock.advanceMinutes(10)
         assertTrue(progression.callNext(desk.id) is CallResult.Success)

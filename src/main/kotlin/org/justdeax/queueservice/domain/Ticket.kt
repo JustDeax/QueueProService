@@ -1,6 +1,6 @@
 package org.justdeax.queueservice.domain
 
-import java.time.LocalTime
+import java.time.LocalDateTime
 
 data class Ticket(
     val id: String,
@@ -8,12 +8,12 @@ data class Ticket(
     val servicePointId: String,
     val clientName: String,
     val status: TicketStatus = TicketStatus.WAITING,
-    val scheduledStartTime: LocalTime,
-    val estimatedStartTime: LocalTime = scheduledStartTime,
+    val scheduledStartTime: LocalDateTime,
+    val estimatedStartTime: LocalDateTime = scheduledStartTime,
     val durationMinutes: Long = 15,
     val delayMinutes: Long = 0,
-    val calledAt: LocalTime? = null
+    val calledAt: LocalDateTime? = null
 ) {
-    val estimatedEndTime: LocalTime
+    val estimatedEndTime: LocalDateTime
         get() = estimatedStartTime.plusMinutes(durationMinutes + delayMinutes)
 }
