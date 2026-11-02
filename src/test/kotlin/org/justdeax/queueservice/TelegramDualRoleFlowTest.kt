@@ -35,7 +35,7 @@ class TelegramDualRoleFlowTest {
         assertTrue(sent.last().second.contains("Console: Support"))
 
         op.handleCb(opId, "op_board_${desk.id}")
-        assertTrue(sent.last().second.contains("Queue Board"))
+        assertTrue(sent.last().second.contains("Queue is currently empty"))
 
         op.handleCb(opId, "op_del_${desk.id}")
         assertTrue(sent.last().second.contains("deleted"))
@@ -64,6 +64,10 @@ class TelegramDualRoleFlowTest {
         assertTrue(sent.last().second.contains("Cannot delete"))
 
         clock.advanceDays(1); clock.advanceMinutes(60)
+        op.handleCb(100L, "op_board_${desk.id}")
+        assertTrue(sent.last().second.contains("Live Queue Board: Consultation"))
+        assertTrue(sent.last().second.contains("Alice"))
+
         op.handleCb(100L, "op_call_${desk.id}")
         assertEquals(TicketStatus.CALLED, ticketRepo.findById(active[0].id)!!.status)
 

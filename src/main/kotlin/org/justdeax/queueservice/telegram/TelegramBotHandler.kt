@@ -31,6 +31,6 @@ class TelegramBotHandler(
     }
 
     private fun send(cid: Long, text: String, kb: Keyboard? = null) {
-        bot.execute(SendMessage(cid, text).apply { if (kb != null) replyMarkup(kb) })
+        bot.execute(SendMessage(cid, text).parseMode(com.pengrad.telegrambot.model.request.ParseMode.Markdown).apply { if (kb != null) replyMarkup(kb) })
     }
 }

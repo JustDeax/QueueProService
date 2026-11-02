@@ -46,7 +46,7 @@ class TelegramClientHandler(
             }
         } ?: Unit
         d.startsWith("cancel_") -> ticketService.cancelByCustomer(d.removePrefix("cancel_"), cid)
-            ?.let { send(cid, "✅ Ticket #${it.number} has been cancelled.", null) } ?: send(cid, "⚠️ Could not cancel ticket.", null)
+            ?.let { send(cid, "✅ Ticket #${it.number} cancelled.", null) } ?: send(cid, "⚠️ Could not cancel ticket.", null)
         else -> Unit
     }
 }

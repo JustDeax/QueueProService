@@ -38,11 +38,7 @@ class TelegramOperatorHandler(
         d.startsWith("op_serve_") -> progression.startServing(d.removePrefix("op_serve_"))?.let { send(cid, "▶️ Serving #${it.number}", null) } ?: send(cid, "⚠️ No called ticket.", null)
         d.startsWith("op_comp_") -> progression.completeServing(d.removePrefix("op_comp_"))?.let { send(cid, "✅ Completed #${it.number}", null) } ?: send(cid, "⚠️ No ticket being served.", null)
         d.startsWith("op_delay_") -> progression.addDelay(d.removePrefix("op_delay_"), 10)?.let { send(cid, "⏱ Added 10m delay.", null) } ?: send(cid, "⚠️ Desk not serving.", null)
-        d.startsWith("op_board_") -> d.removePrefix("op_board_").let { id ->
-            val q = ticketService.getQueue(id); val s = q.firstOrNull { it.status == TicketStatus.SERVING }?.number ?: "-"
-            val c = q.firstOrNull { it.status == TicketStatus.CALLED }?.number ?: "-"; val w = q.filter { it.status == TicketStatus.WAITING }
-            send(cid, "📋 Queue Board:\nServing: #$s | Called: #$c | Waiting: ${w.size}", null)
-        }
+        d.startsWith("op_board_") -> d.removePrefix("op_board_").let { send(cid, TelegramQueueBoardFormatter.format(pointService.getById(it)?.name ?: it, ticketService.getQueue(it)), null) }
         d.startsWith("op_del_") -> when (pointService.delete(d.removePrefix("op_del_"))) {
             DeletionResult.Success -> send(cid, "🗑 Desk deleted.", null)
             DeletionResult.HasActiveTickets -> send(cid, "❌ Cannot delete: active tickets remain.", null)
