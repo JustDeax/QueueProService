@@ -8,5 +8,5 @@ data class ServicePoint(
     val slotDurationMinutes: Long = 15,
     val openingTime: LocalTime = LocalTime.of(9, 0),
     val closingTime: LocalTime = LocalTime.of(18, 0),
-    val organizationId: String = ""
+    val ownerId: Long = 0L
 )

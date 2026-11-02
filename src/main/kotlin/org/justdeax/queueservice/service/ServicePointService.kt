@@ -8,13 +8,14 @@ import java.util.UUID
 class ServicePointService(
     private val repository: ServicePointRepository, private val ticketRepository: TicketRepository = TicketRepository()
 ) {
-    fun register(name: String, slotDuration: Long = 15, organizationId: String = "", open: LocalTime = LocalTime.of(9, 0), close: LocalTime = LocalTime.of(18, 0)) =
-        repository.save(ServicePoint(UUID.randomUUID().toString(), name, slotDuration, open, close, organizationId))
+    fun register(name: String, slotDuration: Long = 15, ownerId: Long = 0L, open: LocalTime = LocalTime.of(9, 0), close: LocalTime = LocalTime.of(18, 0)): ServicePoint {
+        check(ownerId == 0L || repository.findByOwnerId(ownerId) == null) { "User $ownerId already owns an active desk" }
+        return repository.save(ServicePoint(UUID.randomUUID().toString(), name, slotDuration, open, close, ownerId))
+    }
 
     fun getById(id: String) = repository.findById(id)
+    fun getByOwnerId(ownerId: Long) = repository.findByOwnerId(ownerId)
     fun getAll(): List<ServicePoint> = repository.findAll()
-    fun getByOrganizationId(orgId: String) = repository.findByOrganizationId(orgId)
-    fun getByOrganization(orgId: String) = getByOrganizationId(orgId)
 
     fun update(pointId: String, name: String? = null, slotDurationMinutes: Long? = null, openingTime: LocalTime? = null, closingTime: LocalTime? = null): ServicePoint? =
         repository.findById(pointId)?.let { p ->

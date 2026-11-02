@@ -1,21 +1,24 @@
 package org.justdeax.queueservice
 
-import org.justdeax.queueservice.domain.*
-import org.justdeax.queueservice.telegram.TelegramNotificationListener
+import org.justdeax.queueservice.repository.Database
 import org.justdeax.queueservice.telegram.TelegramQueueApp
 import kotlin.test.*
 
 class TelegramQueueAppTest {
     @Test
-    fun testDemoSeeding() {
-        val app = TelegramQueueApp("dummy:token")
-        app.seedDemoData()
-        val orgs = app.orgService.getAll()
-        assertEquals(1, orgs.size)
-        assertEquals("City Medical Clinic", orgs[0].name)
-        val desks = app.pointService.getByOrganizationId(orgs[0].id)
-        assertEquals(3, desks.size)
-        app.seedDemoData()
-        assertEquals(1, app.orgService.getAll().size)
+    fun testZeroMockAndOperatorQuota() {
+        val app = TelegramQueueApp("dummy:token", db = Database.memory())
+        assertTrue(app.pointService.getAll().isEmpty(), "App should start clean with zero mock data")
+
+        val desk = app.pointService.register("Doctor Consultation", 15, ownerId = 42L)
+        assertEquals(1, app.pointService.getAll().size)
+        assertEquals("Doctor Consultation", desk.name)
+
+        assertFailsWith<IllegalStateException> {
+            app.pointService.register("Second Desk", 15, ownerId = 42L)
+        }
+
+        app.supervisor.start()
+        app.stop()
     }
 }
