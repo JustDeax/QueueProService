@@ -11,6 +11,7 @@ fun main(args: Array<String>) {
         Runtime.getRuntime().addShutdownHook(Thread { app.stop() })
     } else {
         println("Notice: BOT_TOKEN not set. Launching interactive terminal CLI.")
-        CliApp.create().start()
+        val app = CliApp.create()
+        app.start()
     }
 }
