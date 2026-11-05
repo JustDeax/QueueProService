@@ -24,26 +24,26 @@ class TelegramOperatorHandler(
         sendDeskConsole(cid, d)
     }
 
-    private fun showConsole(cid: Long) = deskService.getByOwnerId(cid)?.let { sendDeskConsole(cid, it) } ?: send(cid, "ℹ️ You do not own a desk yet. Create one with /create_desk!", null)
+    private fun showConsole(cid: Long) = deskService.getByOwnerId(cid)?.let { sendDeskConsole(cid, it) } ?: send(cid, "You do not own a desk yet. Create one with /create_desk!", null)
 
     private fun sendDeskConsole(cid: Long, d: Desk) = send(cid, "Desk control panel: \"${d.name}\"\n| Working hours: ${d.openingTime} – ${d.closingTime}\n| Slot duration: ${d.slotDurationMinutes} min\n| Max wait time: ${d.maxWaitTimeMinutes} min", TelegramKeyboardFactory.operatorConsole(d.id))
 
     fun handleCb(cid: Long, d: String) = when {
         d.startsWith("op_call_") -> send(cid, when (val res = progression.callNext(d.removePrefix("op_call_"))) {
-            is CallResult.Success -> "📢 Called #${res.ticket.number} (${res.ticket.clientName})"
-            is CallResult.DeskBusy -> "⚠️ Desk is currently busy."; else -> "Queue is empty."
+            is CallResult.Success -> "Called #${res.ticket.number} (${res.ticket.clientName})"
+            is CallResult.DeskBusy -> "Desk is currently busy."; else -> "Queue is empty."
         }, null)
-        d.startsWith("op_serve_") -> progression.startServing(d.removePrefix("op_serve_"))?.let { send(cid, "▶️ Serving #${it.number}", null) } ?: send(cid, "⚠️ No called ticket.", null)
-        d.startsWith("op_end_") || d.startsWith("op_comp_") -> (progression.completeServing(d.removePrefix("op_end_").removePrefix("op_comp_")))?.let { send(cid, "⏹ Completed serving #${it.number}", null) } ?: send(cid, "⚠️ No ticket being served.", null)
-        d.startsWith("op_delay_") -> progression.addDelay(d.removePrefix("op_delay_"), 10)?.let { send(cid, "⏱ Added 10m delay.", null) } ?: send(cid, "⚠️ Desk not serving.", null)
+        d.startsWith("op_serve_") -> progression.startServing(d.removePrefix("op_serve_"))?.let { send(cid, "▶️ Serving #${it.number}", null) } ?: send(cid, "No called ticket.", null)
+        d.startsWith("op_end_") || d.startsWith("op_comp_") -> (progression.completeServing(d.removePrefix("op_end_").removePrefix("op_comp_")))?.let { send(cid, "⏹ Completed serving #${it.number}", null) } ?: send(cid, "No ticket being served.", null)
+        d.startsWith("op_delay_") -> progression.addDelay(d.removePrefix("op_delay_"), 10)?.let { send(cid, "⏱ Added 10m delay.", null) } ?: send(cid, "Desk not serving.", null)
         d.startsWith("op_board_") -> d.removePrefix("op_board_").let { send(cid, TelegramQueueBoardFormatter.format(deskService.getById(it)?.name ?: it, ticketService.getQueue(it)), null) }
         d.startsWith("op_del_") -> (deskService.getById(d.removePrefix("op_del_").trim()) ?: deskService.getByOwnerId(cid))?.let { target ->
             send(cid, when (deskService.delete(target.id)) {
                 DeletionResult.Success -> "🗑 Desk '${target.name}' deleted."
-                DeletionResult.HasActiveTickets -> "❌ Cannot delete: active tickets remain in queue."
-                else -> "⚠️ Desk not found."
+                DeletionResult.HasActiveTickets -> "Cannot delete: active tickets remain in queue."
+                else -> "Desk not found."
             }, null)
-        } ?: send(cid, "⚠️ Desk not found.", null)
+        } ?: send(cid, "Desk not found.", null)
         else -> Unit
     }
 }

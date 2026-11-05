@@ -40,7 +40,7 @@ class TelegramBotHandler(
         if (!resp.isOk) {
             val retry = SendMessage(cid, text).apply { if (kb != null) replyMarkup(kb) }
             val retryResp = bot.execute(retry)
-            if (!retryResp.isOk) System.err.println("❌ [Telegram API Error] Failed to send message to $cid: ${retryResp.errorCode()} - ${retryResp.description()}")
+            if (!retryResp.isOk) System.err.println("[Telegram API Error] Failed to send message to $cid: ${retryResp.errorCode()} - ${retryResp.description()}")
         }
     }
 }

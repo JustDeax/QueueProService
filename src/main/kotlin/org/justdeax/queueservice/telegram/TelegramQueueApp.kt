@@ -26,7 +26,7 @@ class TelegramQueueApp(
         b.setUpdatesListener { updates ->
             updates.forEach { u ->
                 runCatching { handler.handle(u) }
-                    .onFailure { e -> System.err.println("❌ [Telegram Error] Update processing error: ${e.message}") }
+                    .onFailure { e -> System.err.println("[Telegram Error] Update processing error: ${e.message}") }
             }
             UpdatesListener.CONFIRMED_UPDATES_ALL
         }
