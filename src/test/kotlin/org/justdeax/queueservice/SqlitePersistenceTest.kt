@@ -2,14 +2,44 @@ package org.justdeax.queueservice
 
 import org.justdeax.queueservice.domain.*
 import org.justdeax.queueservice.repository.*
+import java.io.File
 import java.time.LocalDateTime
 import java.time.LocalTime
 import kotlin.test.*
 
 class SqlitePersistenceTest {
     @Test
+    fun testFileDatabaseAutoSeed() {
+        val testDbFile = File("test_queue.db")
+        testDbFile.delete()
+        try {
+            val db = Database("jdbc:sqlite:test_queue.db")
+            val deskRepo = DeskRepository(db)
+            val desks = deskRepo.findAll()
+            assertEquals(5, desks.size)
+            assertEquals("General Practitioner (Room 101)", desks[0].name)
+            assertEquals(10001L, desks[0].ownerId)
+            assertEquals(15L, desks[0].slotDurationMinutes)
+            assertEquals(15L, desks[0].maxWaitTimeMinutes)
+            assertEquals(LocalTime.of(9, 0), desks[0].openingTime)
+            assertEquals(LocalTime.of(18, 0), desks[0].closingTime)
+        } finally {
+            testDbFile.delete()
+        }
+    }
+
+    @Test
+    fun testDefaultQueueDbAutoSeed() {
+        val dbFile = File("queue.db")
+        dbFile.delete()
+        val db = Database("jdbc:sqlite:queue.db")
+        val desks = DeskRepository(db).findAll()
+        assertEquals(5, desks.size)
+    }
+
+    @Test
     fun testPersistenceAcrossRepositories() {
-        val db = Database.memory()
+        val db = Database.memory(seedDefaults = false)
         val deskRepo1 = DeskRepository(db)
         val ticketRepo1 = TicketRepository(db)
 

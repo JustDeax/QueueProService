@@ -38,9 +38,9 @@ object TelegramKeyboardFactory {
     }
 
     fun operatorConsole(id: String) = InlineKeyboardMarkup(
-        arrayOf(InlineKeyboardButton("📢 Call Next").callbackData("op_call_$id"), InlineKeyboardButton("📋 Queue board").callbackData("op_board_$id")),
-        arrayOf(InlineKeyboardButton("⏹ End Serving").callbackData("op_end_$id"), InlineKeyboardButton("▶️ Start Serving").callbackData("op_serve_$id")),
-        arrayOf(InlineKeyboardButton("⏱ Add Delay").callbackData("op_delay_$id"), InlineKeyboardButton("🗑 Delete desk").callbackData("op_del_$id"))
+        arrayOf(InlineKeyboardButton("📢 Call Next").callbackData("op_call_$id"), InlineKeyboardButton("▶️ Start Serving").callbackData("op_serve_$id")),
+        arrayOf(InlineKeyboardButton("⏹ End Serving").callbackData("op_end_$id"), InlineKeyboardButton("⏱ Add Delay").callbackData("op_delay_$id")),
+        arrayOf(InlineKeyboardButton("📋 Queue board").callbackData("op_board_$id"), InlineKeyboardButton("🗑 Delete desk").callbackData("op_del_$id"))
     )
 
     fun cancel(id: String) = InlineKeyboardMarkup(InlineKeyboardButton("❌ Cancel Ticket").callbackData("cancel_$id"))

@@ -15,8 +15,6 @@ class QueueProgressionService(
         val list = repo.findByDeskId(deskId)
         if (list.any { it.status == TicketStatus.CALLED || it.status == TicketStatus.SERVING }) return CallResult.DeskBusy
         val next = list.filter { it.status == TicketStatus.WAITING }.minByOrNull { it.scheduledStartTime } ?: return CallResult.QueueEmpty
-        val earliest = next.estimatedStartTime.minusMinutes(earlyBufferMinutes)
-        if (clock.now().isBefore(earliest)) return CallResult.TooEarly(next, earliest)
         return CallResult.Success(update(next.copy(status = TicketStatus.CALLED, calledAt = clock.now())) { TicketCalled(it) })
     }
 

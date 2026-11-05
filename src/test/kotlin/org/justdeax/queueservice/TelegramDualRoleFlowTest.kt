@@ -9,7 +9,7 @@ import java.time.LocalTime
 import kotlin.test.*
 
 class TelegramDualRoleFlowTest {
-    private val db = Database.memory()
+    private val db = Database.memory(seedDefaults = false)
     private val clock = VirtualClock(LocalDateTime.of(2026, 11, 2, 9, 0))
     private val deskRepo = DeskRepository(db)
     private val ticketRepo = TicketRepository(db)
@@ -45,6 +45,17 @@ class TelegramDualRoleFlowTest {
 
         op.handleCb(opId, "op_del_${desk.id}")
         assertTrue(sent.last().second.contains("deleted"))
+        assertNull(deskService.getByOwnerId(opId))
+    }
+
+    @Test
+    fun testOperatorDeskDeletionFallback() {
+        val opId = 888L
+        op.handleMsg(opId, "/create_desk QuickDesk 15")
+        val desk = deskService.getByOwnerId(opId)
+        assertNotNull(desk)
+        op.handleCb(opId, "op_del_")
+        assertTrue(sent.last().second.contains("Desk 'QuickDesk' deleted."))
         assertNull(deskService.getByOwnerId(opId))
     }
 

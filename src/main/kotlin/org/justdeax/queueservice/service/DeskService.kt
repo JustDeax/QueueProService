@@ -39,4 +39,6 @@ class DeskService(
         if (active) return DeletionResult.HasActiveTickets
         repository.deleteById(deskId); return DeletionResult.Success
     }
+
+    fun deleteByOwner(ownerId: Long): DeletionResult = getByOwnerId(ownerId)?.let { delete(it.id) } ?: DeletionResult.NotFound
 }

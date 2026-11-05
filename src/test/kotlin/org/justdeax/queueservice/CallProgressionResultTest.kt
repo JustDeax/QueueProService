@@ -17,7 +17,6 @@ class CallProgressionResultTest {
         val ticketService = TicketService(ticketRepo, scheduler, clock)
         val progression = QueueProgressionService(ticketRepo, scheduler, clock)
         val desk = deskService.register("Desk 1", 15)
-        val today = clock.now().toLocalDate()
 
         assertEquals(CallResult.QueueEmpty, progression.callNext(desk.id))
         ticketService.issueTicket(desk, "Alice")
@@ -30,10 +29,8 @@ class CallProgressionResultTest {
         assertEquals(CallResult.DeskBusy, progression.callNext(desk.id))
 
         progression.completeServing(desk.id)
-        val tooEarly = progression.callNext(desk.id) as CallResult.TooEarly
-        assertEquals(today.atTime(9, 10), tooEarly.earliestCallTime)
-
-        clock.advanceMinutes(10)
-        assertTrue(progression.callNext(desk.id) is CallResult.Success)
+        val callBob = progression.callNext(desk.id)
+        assertTrue(callBob is CallResult.Success)
+        assertEquals("Bob", callBob.ticket.clientName)
     }
 }

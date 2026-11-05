@@ -10,7 +10,7 @@ class DomainAndServiceFoundationsTest {
     @Test
     fun testDeskAndTicketFoundationsAndWipe() {
         val clock = VirtualClock(LocalDateTime.of(2026, 11, 2, 9, 0))
-        val db = Database.memory()
+        val db = Database.memory(seedDefaults = false)
         val deskRepo = DeskRepository(db)
         val ticketRepo = TicketRepository(db)
         val deskService = DeskService(deskRepo, ticketRepo)
@@ -46,7 +46,7 @@ class DomainAndServiceFoundationsTest {
     @Test
     fun testQueueSupervisorRespectsPerDeskMaxWaitTime() {
         val clock = VirtualClock(LocalDateTime.of(2026, 11, 2, 9, 0))
-        val db = Database.memory()
+        val db = Database.memory(seedDefaults = false)
         val deskRepo = DeskRepository(db)
         val ticketRepo = TicketRepository(db)
         val deskService = DeskService(deskRepo, ticketRepo)
