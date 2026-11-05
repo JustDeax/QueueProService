@@ -11,10 +11,10 @@ class TelegramIntegrationTest {
         val clock = VirtualClock()
         val repo = TicketRepository()
         val scheduler = QueueScheduleService(repo, clock)
-        val pointService = ServicePointService(ServicePointRepository())
+        val deskService = DeskService(DeskRepository())
         val ticketService = TicketService(repo, scheduler, clock)
         val progression = QueueProgressionService(repo, scheduler, clock)
-        val desk = pointService.register("Desk 1", 15)
+        val desk = deskService.register("Desk 1", 15)
 
         val events = mutableListOf<QueueEvent>()
         progression.addListener { events.add(it) }

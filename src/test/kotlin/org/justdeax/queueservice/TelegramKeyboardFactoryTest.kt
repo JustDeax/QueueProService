@@ -1,6 +1,6 @@
 package org.justdeax.queueservice
 
-import org.justdeax.queueservice.domain.ServicePoint
+import org.justdeax.queueservice.domain.Desk
 import org.justdeax.queueservice.telegram.TelegramKeyboardFactory
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -9,7 +9,7 @@ import kotlin.test.*
 class TelegramKeyboardFactoryTest {
     @Test
     fun testKeyboardLayouts() {
-        val desks = listOf(ServicePoint("d-1", "Room 101", 15))
+        val desks = listOf(Desk("d-1", 0L, "Room 101", 15))
         val deskKb = TelegramKeyboardFactory.desks(desks)
         assertEquals("desk_d-1", deskKb.inlineKeyboard()[0][0].callbackData)
 

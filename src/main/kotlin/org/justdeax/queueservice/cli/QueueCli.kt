@@ -1,16 +1,16 @@
 package org.justdeax.queueservice.cli
 
-import org.justdeax.queueservice.domain.ServicePoint
+import org.justdeax.queueservice.domain.Desk
 import org.justdeax.queueservice.service.*
 import java.util.Scanner
 
 class QueueCli(
-    private val pointService: ServicePointService, private val ticketService: TicketService,
+    private val deskService: DeskService, private val ticketService: TicketService,
     private val actions: CliActions, private val deskActions: DeskActions, private val clock: VirtualClock,
     private val scanner: Scanner = Scanner(System.`in`)
 ) {
     fun start() {
-        var curDesk: ServicePoint? = pointService.getAll().firstOrNull()
+        var curDesk: Desk? = deskService.getAll().firstOrNull()
         while (prompt(curDesk?.name ?: "No Desk")) {
             val cmd = if (scanner.hasNextLine()) scanner.nextLine().trim() else "0"
             if (cmd in listOf("1", "2", "3", "4", "5", "6", "8")) {

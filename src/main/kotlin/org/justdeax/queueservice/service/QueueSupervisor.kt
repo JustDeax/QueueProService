@@ -4,7 +4,7 @@ import org.justdeax.queueservice.domain.Ticket
 import java.util.concurrent.*
 
 class QueueSupervisor(
-    private val pointService: ServicePointService,
+    private val deskService: DeskService,
     private val progressionService: QueueProgressionService,
     private val timeoutMinutes: Long = 10,
     private val period: Long = 10,
@@ -27,6 +27,6 @@ class QueueSupervisor(
     }
 
     fun checkTimeouts(): List<Ticket> = runCatching {
-        pointService.getAll().flatMap { progressionService.processTimeouts(it.id, timeoutMinutes) }
+        deskService.getAll().flatMap { progressionService.processTimeouts(it.id, timeoutMinutes) }
     }.getOrDefault(emptyList())
 }

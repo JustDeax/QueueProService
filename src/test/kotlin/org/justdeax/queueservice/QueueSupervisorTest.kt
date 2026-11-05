@@ -13,10 +13,10 @@ class QueueSupervisorTest {
         val clock = VirtualClock()
         val ticketRepo = TicketRepository()
         val scheduler = QueueScheduleService(ticketRepo, clock)
-        val pointService = ServicePointService(ServicePointRepository())
+        val deskService = DeskService(DeskRepository())
         val ticketService = TicketService(ticketRepo, scheduler, clock)
         val progression = QueueProgressionService(ticketRepo, scheduler, clock)
-        val desk = pointService.register("Desk 1", 15)
+        val desk = deskService.register("Desk 1", 15)
 
         val ticket = ticketService.issueTicket(desk, "Alice")
         progression.callNext(desk.id)
@@ -26,7 +26,7 @@ class QueueSupervisorTest {
         var receivedEvent: QueueEvent? = null
         progression.addListener { if (it is TicketNoShow) { receivedEvent = it; latch.countDown() } }
 
-        val supervisor = QueueSupervisor(pointService, progression, timeoutMinutes = 10, period = 20, unit = TimeUnit.MILLISECONDS, initialDelay = 0)
+        val supervisor = QueueSupervisor(deskService, progression, timeoutMinutes = 10, period = 20, unit = TimeUnit.MILLISECONDS, initialDelay = 0)
         supervisor.start()
         assertTrue(supervisor.isRunning && latch.await(3, TimeUnit.SECONDS))
         supervisor.stop()

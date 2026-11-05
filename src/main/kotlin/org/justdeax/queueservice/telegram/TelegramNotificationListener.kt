@@ -3,17 +3,17 @@ package org.justdeax.queueservice.telegram
 import com.pengrad.telegrambot.TelegramBot
 import com.pengrad.telegrambot.request.SendMessage
 import org.justdeax.queueservice.domain.*
-import org.justdeax.queueservice.service.ServicePointService
+import org.justdeax.queueservice.service.DeskService
 
 class TelegramNotificationListener(
     private val bot: TelegramBot,
-    private val pointService: ServicePointService
+    private val deskService: DeskService
 ) : QueueEventListener {
     override fun onEvent(event: QueueEvent) {
         val chatId = event.ticket.chatId ?: return
         val msg = when (event) {
             is TicketCalled -> {
-                val desk = pointService.getById(event.ticket.servicePointId)
+                val desk = deskService.getById(event.ticket.deskId)
                 "🔔 Ticket #${event.ticket.number}: It is your turn! Please proceed to ${desk?.name ?: "your desk"}."
             }
             is TicketNoShow ->

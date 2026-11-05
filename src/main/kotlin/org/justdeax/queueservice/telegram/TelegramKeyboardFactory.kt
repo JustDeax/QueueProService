@@ -2,7 +2,7 @@ package org.justdeax.queueservice.telegram
 
 import com.pengrad.telegrambot.model.request.InlineKeyboardButton
 import com.pengrad.telegrambot.model.request.InlineKeyboardMarkup
-import org.justdeax.queueservice.domain.ServicePoint
+import org.justdeax.queueservice.domain.Desk
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -11,7 +11,7 @@ object TelegramKeyboardFactory {
     private val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
     private val dateFmt = DateTimeFormatter.ofPattern("MMM dd")
 
-    fun desks(list: List<ServicePoint>): InlineKeyboardMarkup =
+    fun desks(list: List<Desk>): InlineKeyboardMarkup =
         InlineKeyboardMarkup().apply { list.forEach { addRow(InlineKeyboardButton("${it.name} (${it.slotDurationMinutes}m)").callbackData("desk_${it.id}")) } }
 
     fun dates(deskId: String, dates: List<LocalDate>): InlineKeyboardMarkup {

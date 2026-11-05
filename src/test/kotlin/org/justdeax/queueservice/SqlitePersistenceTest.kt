@@ -10,21 +10,21 @@ class SqlitePersistenceTest {
     @Test
     fun testPersistenceAcrossRepositories() {
         val db = Database.memory()
-        val pointRepo1 = ServicePointRepository(db)
+        val deskRepo1 = DeskRepository(db)
         val ticketRepo1 = TicketRepository(db)
 
-        val desk = ServicePoint("d-persist", "Dental Care", 30, LocalTime.of(8, 30), LocalTime.of(17, 30), ownerId = 1234L)
-        pointRepo1.save(desk)
+        val desk = Desk("d-persist", 1234L, "Dental Care", 30, LocalTime.of(8, 30), LocalTime.of(17, 30))
+        deskRepo1.save(desk)
 
         val ticket = Ticket("t-persist", "T-10", desk.id, "Carol", TicketStatus.WAITING,
             LocalDateTime.of(2026, 11, 5, 10, 0), LocalDateTime.of(2026, 11, 5, 10, 0),
             30, 0, null, chatId = 5678L)
         ticketRepo1.save(ticket)
 
-        val pointRepo2 = ServicePointRepository(db)
+        val deskRepo2 = DeskRepository(db)
         val ticketRepo2 = TicketRepository(db)
 
-        val retrievedDesk = pointRepo2.findById("d-persist")
+        val retrievedDesk = deskRepo2.findById("d-persist")
         assertNotNull(retrievedDesk)
         assertEquals("Dental Care", retrievedDesk.name)
         assertEquals(1234L, retrievedDesk.ownerId)

@@ -10,21 +10,21 @@ import kotlin.test.*
 class TelegramDualRoleFlowTest {
     private val db = Database.memory()
     private val clock = VirtualClock(LocalDateTime.of(2026, 11, 2, 9, 0))
-    private val pointRepo = ServicePointRepository(db)
+    private val deskRepo = DeskRepository(db)
     private val ticketRepo = TicketRepository(db)
-    private val pointService = ServicePointService(pointRepo, ticketRepo)
+    private val deskService = DeskService(deskRepo, ticketRepo)
     private val scheduler = QueueScheduleService(ticketRepo, clock)
     private val ticketService = TicketService(ticketRepo, scheduler, clock)
     private val progression = QueueProgressionService(ticketRepo, scheduler, clock)
     private val sent = mutableListOf<Pair<Long, String>>()
-    private val client = TelegramClientHandler(pointService, ticketService, scheduler, clock) { cid, txt, _ -> sent.add(cid to txt) }
-    private val op = TelegramOperatorHandler(pointService, progression, ticketService) { cid, txt, _ -> sent.add(cid to txt) }
+    private val client = TelegramClientHandler(deskService, ticketService, scheduler, clock) { cid, txt, _ -> sent.add(cid to txt) }
+    private val op = TelegramOperatorHandler(deskService, progression, ticketService) { cid, txt, _ -> sent.add(cid to txt) }
 
     @Test
     fun testOperatorJourneyAndQuota() {
         val opId = 555L
         op.handleMsg(opId, "/create_desk Support 15")
-        val desk = pointService.getByOwnerId(opId)
+        val desk = deskService.getByOwnerId(opId)
         assertNotNull(desk)
         assertEquals("Support", desk.name)
 
@@ -39,12 +39,12 @@ class TelegramDualRoleFlowTest {
 
         op.handleCb(opId, "op_del_${desk.id}")
         assertTrue(sent.last().second.contains("deleted"))
-        assertNull(pointService.getByOwnerId(opId))
+        assertNull(deskService.getByOwnerId(opId))
     }
 
     @Test
     fun testClientMultiDayBookingAndOperatorConsole() {
-        val desk = pointService.register("Consultation", 30, ownerId = 100L)
+        val desk = deskService.register("Consultation", 30, ownerId = 100L)
         val clientId = 777L
 
         client.handleMsg(clientId, "/desks")

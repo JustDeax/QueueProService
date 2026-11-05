@@ -12,9 +12,9 @@ class SlotAvailabilityTest {
         val clock = VirtualClock()
         val ticketRepo = TicketRepository()
         val scheduler = QueueScheduleService(ticketRepo, clock)
-        val pointService = ServicePointService(ServicePointRepository())
+        val deskService = DeskService(DeskRepository())
         val ticketService = TicketService(ticketRepo, scheduler, clock)
-        val desk = pointService.register("Desk 1", 15)
+        val desk = deskService.register("Desk 1", 15)
         val today = clock.now().toLocalDate()
 
         val slotsBefore = scheduler.getAvailableSlots(desk, today)

@@ -5,7 +5,7 @@ import java.time.LocalDateTime
 data class Ticket(
     val id: String,
     val number: String,
-    val servicePointId: String,
+    val deskId: String,
     val clientName: String,
     val status: TicketStatus = TicketStatus.WAITING,
     val scheduledStartTime: LocalDateTime,

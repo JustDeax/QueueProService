@@ -9,22 +9,22 @@ class TicketService(
     private val repo: TicketRepository, private val scheduler: QueueScheduleService,
     private val clock: AppClock = VirtualClock()
 ) {
-    fun issueTicket(point: ServicePoint, client: String, preferredTime: LocalDateTime? = null, chatId: Long? = null): Ticket {
-        val start = if (preferredTime != null && isAvailable(point, preferredTime)) preferredTime else findEarliestSlot(point)
-        val ticket = Ticket(UUID.randomUUID().toString().take(8), "T-${getQueue(point.id).size + 1}", point.id, client, scheduledStartTime = start, durationMinutes = point.slotDurationMinutes, chatId = chatId)
-        repo.save(ticket); scheduler.syncQueue(point.id); return repo.findById(ticket.id)!!
+    fun issueTicket(desk: Desk, client: String, preferredTime: LocalDateTime? = null, chatId: Long? = null): Ticket {
+        val start = if (preferredTime != null && isAvailable(desk, preferredTime)) preferredTime else findEarliestSlot(desk)
+        val ticket = Ticket(UUID.randomUUID().toString().take(8), "T-${getQueue(desk.id).size + 1}", desk.id, client, scheduledStartTime = start, durationMinutes = desk.slotDurationMinutes, chatId = chatId)
+        repo.save(ticket); scheduler.syncQueue(desk.id); return repo.findById(ticket.id)!!
     }
 
-    fun getQueue(pointId: String): List<Ticket> = repo.findByServicePointId(pointId).sortedBy { it.scheduledStartTime }
+    fun getQueue(deskId: String): List<Ticket> = repo.findByDeskId(deskId).sortedBy { it.scheduledStartTime }
     fun getActiveTickets(chatId: Long): List<Ticket> = repo.findActiveByChatId(chatId)
 
     fun cancelByCustomer(ticketId: String, chatId: Long): Ticket? {
         val t = repo.findById(ticketId)?.takeIf { it.chatId == chatId && it.status != TicketStatus.COMPLETED && it.status != TicketStatus.CANCELLED } ?: return null
-        repo.save(t.copy(status = TicketStatus.CANCELLED)); scheduler.syncQueue(t.servicePointId); return repo.findById(t.id)
+        repo.save(t.copy(status = TicketStatus.CANCELLED)); scheduler.syncQueue(t.deskId); return repo.findById(t.id)
     }
 
-    private fun isAvailable(p: ServicePoint, t: LocalDateTime): Boolean = scheduler.getAvailableSlots(p, t.toLocalDate(), clock.now()).contains(t)
-    private fun findEarliestSlot(p: ServicePoint): LocalDateTime = (0L..14L).firstNotNullOfOrNull {
-        scheduler.getAvailableSlots(p, clock.now().toLocalDate().plusDays(it), clock.now()).firstOrNull()
-    } ?: error("No available slots found for ${p.name}")
+    private fun isAvailable(d: Desk, t: LocalDateTime): Boolean = scheduler.getAvailableSlots(d, t.toLocalDate(), clock.now()).contains(t)
+    private fun findEarliestSlot(d: Desk): LocalDateTime = (0L..14L).firstNotNullOfOrNull {
+        scheduler.getAvailableSlots(d, clock.now().toLocalDate().plusDays(it), clock.now()).firstOrNull()
+    } ?: error("No available slots found for ${d.name}")
 }

@@ -10,19 +10,19 @@ class TelegramQueueApp(
     val clock: AppClock = SystemClock,
     db: Database = Database("jdbc:sqlite:queue.db")
 ) {
-    val pointRepo = ServicePointRepository(db)
+    val deskRepo = DeskRepository(db)
     val ticketRepo = TicketRepository(db)
-    val pointService = ServicePointService(pointRepo, ticketRepo)
+    val deskService = DeskService(deskRepo, ticketRepo)
     val scheduler = QueueScheduleService(ticketRepo, clock)
     val ticketService = TicketService(ticketRepo, scheduler, clock)
     val progression = QueueProgressionService(ticketRepo, scheduler, clock)
-    val supervisor = QueueSupervisor(pointService, progression)
+    val supervisor = QueueSupervisor(deskService, progression)
     private var bot: TelegramBot? = null
 
     fun start() {
         val b = TelegramBot(token).also { bot = it }
-        progression.addListener(TelegramNotificationListener(b, pointService))
-        val handler = TelegramBotHandler(b, pointService, ticketService, scheduler, progression, clock)
+        progression.addListener(TelegramNotificationListener(b, deskService))
+        val handler = TelegramBotHandler(b, deskService, ticketService, scheduler, progression, clock)
         b.setUpdatesListener { updates -> updates.forEach { handler.handle(it) }; UpdatesListener.CONFIRMED_UPDATES_ALL }
         supervisor.start()
         println("🚀 Peer-to-Peer Smart Queue Bot is live! Long polling active.")

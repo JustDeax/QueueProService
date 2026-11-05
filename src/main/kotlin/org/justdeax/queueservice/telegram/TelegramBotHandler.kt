@@ -8,12 +8,12 @@ import com.pengrad.telegrambot.request.SendMessage
 import org.justdeax.queueservice.service.*
 
 class TelegramBotHandler(
-    private val bot: TelegramBot, pointService: ServicePointService,
+    private val bot: TelegramBot, deskService: DeskService,
     ticketService: TicketService, scheduler: QueueScheduleService,
     progression: QueueProgressionService, clock: AppClock
 ) {
-    val client = TelegramClientHandler(pointService, ticketService, scheduler, clock, ::send)
-    val op = TelegramOperatorHandler(pointService, progression, ticketService, ::send)
+    val client = TelegramClientHandler(deskService, ticketService, scheduler, clock, ::send)
+    val op = TelegramOperatorHandler(deskService, progression, ticketService, ::send)
 
     fun handle(u: Update) {
         u.message()?.let { m ->
