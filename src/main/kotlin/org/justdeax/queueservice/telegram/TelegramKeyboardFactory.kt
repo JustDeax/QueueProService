@@ -1,7 +1,6 @@
 package org.justdeax.queueservice.telegram
 
-import com.pengrad.telegrambot.model.request.InlineKeyboardButton
-import com.pengrad.telegrambot.model.request.InlineKeyboardMarkup
+import com.pengrad.telegrambot.model.request.*
 import org.justdeax.queueservice.domain.Desk
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -11,38 +10,38 @@ object TelegramKeyboardFactory {
     private val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
     private val dateFmt = DateTimeFormatter.ofPattern("MMM dd")
 
-    fun desks(list: List<Desk>): InlineKeyboardMarkup =
-        InlineKeyboardMarkup().apply { list.forEach { addRow(InlineKeyboardButton("${it.name} (${it.slotDurationMinutes}m)").callbackData("desk_${it.id}")) } }
+    fun deskCatalog(desks: List<Desk>, page: Int = 1, pageSize: Int = 5) = InlineKeyboardMarkup().apply {
+        desks.drop((page - 1) * pageSize).take(pageSize).forEach {
+            addRow(InlineKeyboardButton("${it.name} (${it.slotDurationMinutes}m)").callbackData("book_desk_${it.id}"))
+        }
+        val total = ((desks.size + pageSize - 1) / pageSize).coerceAtLeast(1)
+        if (total > 1) addRow(
+            InlineKeyboardButton("⬅️ Prev").callbackData("page_${(page - 1).coerceAtLeast(1)}"),
+            InlineKeyboardButton("Next ➡️").callbackData("page_${(page + 1).coerceAtMost(total)}")
+        )
+    }
 
-    fun dates(deskId: String, dates: List<LocalDate>): InlineKeyboardMarkup {
-        val markup = InlineKeyboardMarkup()
-        val today = dates.firstOrNull()
-        val tomorrow = dates.getOrNull(1)
+    fun desks(list: List<Desk>) = deskCatalog(list, 1)
+
+    fun dates(deskId: String, dates: List<LocalDate>) = InlineKeyboardMarkup().apply {
         dates.chunked(2).forEach { row ->
-            val btns = row.map { d ->
-                val label = when (d) { today -> "Today"; tomorrow -> "Tomorrow"; else -> d.format(dateFmt) }
-                InlineKeyboardButton("$label (${d.format(dateFmt)})").callbackData("date_${deskId}_$d")
-            }
-            markup.addRow(*btns.toTypedArray())
+            addRow(*row.map { InlineKeyboardButton(it.format(dateFmt)).callbackData("book_date_${deskId}_$it") }.toTypedArray())
         }
-        return markup
+        addRow(InlineKeyboardButton("⬅️ Back to Desks").callbackData("page_1"))
     }
 
-    fun slots(deskId: String, slots: List<LocalDateTime>): InlineKeyboardMarkup {
-        val markup = InlineKeyboardMarkup()
+    fun slots(deskId: String, slots: List<LocalDateTime>) = InlineKeyboardMarkup().apply {
         slots.chunked(3).forEach { row ->
-            val btns = row.map { InlineKeyboardButton("[ ${it.format(timeFmt)} ]").callbackData("book_${deskId}_$it") }
-            markup.addRow(*btns.toTypedArray())
+            addRow(*row.map { InlineKeyboardButton("[ ${it.format(timeFmt)} ]").callbackData("book_slot_${deskId}_$it") }.toTypedArray())
         }
-        return markup.addRow(InlineKeyboardButton("⬅️ Back to Dates").callbackData("desk_$deskId"))
+        addRow(InlineKeyboardButton("⬅️ Back to Dates").callbackData("book_desk_$deskId"))
     }
 
-    fun operatorConsole(deskId: String): InlineKeyboardMarkup = InlineKeyboardMarkup(
-        arrayOf(InlineKeyboardButton("📢 Call Next").callbackData("op_call_$deskId"), InlineKeyboardButton("▶️ Start Serving").callbackData("op_serve_$deskId")),
-        arrayOf(InlineKeyboardButton("✅ Complete").callbackData("op_comp_$deskId"), InlineKeyboardButton("⏱ Add Delay").callbackData("op_delay_$deskId")),
-        arrayOf(InlineKeyboardButton("📋 Live Board").callbackData("op_board_$deskId"), InlineKeyboardButton("🗑 Delete Desk").callbackData("op_del_$deskId"))
+    fun operatorConsole(id: String) = InlineKeyboardMarkup(
+        arrayOf(InlineKeyboardButton("📢 Call Next").callbackData("op_call_$id"), InlineKeyboardButton("▶️ Start Serving").callbackData("op_serve_$id")),
+        arrayOf(InlineKeyboardButton("⏹ End Serving").callbackData("op_end_$id"), InlineKeyboardButton("⏱ Add Delay").callbackData("op_delay_$id")),
+        arrayOf(InlineKeyboardButton("📋 Queue board").callbackData("op_board_$id"), InlineKeyboardButton("🗑 Delete desk").callbackData("op_del_$id"))
     )
 
-    fun cancel(ticketId: String): InlineKeyboardMarkup =
-        InlineKeyboardMarkup(InlineKeyboardButton("❌ Cancel").callbackData("cancel_$ticketId"))
+    fun cancel(id: String) = InlineKeyboardMarkup(InlineKeyboardButton("❌ Cancel Ticket").callbackData("cancel_$id"))
 }

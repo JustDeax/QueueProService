@@ -16,7 +16,7 @@ class QueueSupervisorTest {
         val deskService = DeskService(DeskRepository())
         val ticketService = TicketService(ticketRepo, scheduler, clock)
         val progression = QueueProgressionService(ticketRepo, scheduler, clock)
-        val desk = deskService.register("Desk 1", 15)
+        val desk = deskService.register("Desk 1", 15, maxWaitTimeMinutes = 10L)
 
         val ticket = ticketService.issueTicket(desk, "Alice")
         progression.callNext(desk.id)

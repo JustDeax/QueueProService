@@ -7,16 +7,14 @@ object TelegramQueueBoardFormatter {
     private val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
 
     fun format(deskName: String, tickets: List<Ticket>): String {
-        val active = tickets.filter { it.status == TicketStatus.WAITING || it.status == TicketStatus.CALLED || it.status == TicketStatus.SERVING }
-            .sortedBy { it.scheduledStartTime }
-        if (active.isEmpty()) return "📋 *Queue is currently empty.*"
-        val sb = StringBuilder("📋 *Live Queue Board: $deskName*\n```\n")
-        sb.append(String.format("%-4s | %-8s | %-7s | %-5s | %s\n", "No", "Client", "Status", "Time", "Dly"))
-        sb.append("-----+----------+---------+-------+----\n")
-        active.forEach { t ->
-            val dly = if (t.delayMinutes > 0) "+${t.delayMinutes}m" else "-"
-            sb.append(String.format("%-4s | %-8s | %-7s | %-5s | %s\n", t.number, t.clientName.take(8), t.status, t.estimatedStartTime.format(timeFmt), dly))
+        val active = tickets.filter { it.status in listOf(TicketStatus.WAITING, TicketStatus.CALLED, TicketStatus.SERVING) }
+            .sortedBy { it.estimatedStartTime }
+        val header = "Live Queue Board: \"$deskName\""
+        if (active.isEmpty()) return "$header\n\n📋 Queue is currently empty."
+        val rows = active.joinToString("\n") { t ->
+            val user = t.clientUsername?.takeIf { it.isNotBlank() }?.let { " (@${it.removePrefix("@")})" } ?: ""
+            "`${t.number} ${t.estimatedStartTime.format(timeFmt)}` ${t.clientName}$user (${t.status})"
         }
-        return sb.append("```").toString()
+        return "$header\n\n$rows"
     }
 }

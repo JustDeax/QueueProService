@@ -9,14 +9,22 @@ class TicketService(
     private val repo: TicketRepository, private val scheduler: QueueScheduleService,
     private val clock: AppClock = VirtualClock()
 ) {
-    fun issueTicket(desk: Desk, client: String, preferredTime: LocalDateTime? = null, chatId: Long? = null): Ticket {
+    fun issueTicket(
+        desk: Desk, client: String, preferredTime: LocalDateTime? = null,
+        chatId: Long? = null, clientUsername: String? = null
+    ): Ticket {
         val start = if (preferredTime != null && isAvailable(desk, preferredTime)) preferredTime else findEarliestSlot(desk)
-        val ticket = Ticket(UUID.randomUUID().toString().take(8), "T-${getQueue(desk.id).size + 1}", desk.id, client, scheduledStartTime = start, durationMinutes = desk.slotDurationMinutes, chatId = chatId)
+        val ticket = Ticket(
+            UUID.randomUUID().toString().take(8), "T-${getQueue(desk.id).size + 1}", desk.id, client,
+            clientUsername = clientUsername, scheduledStartTime = start, durationMinutes = desk.slotDurationMinutes,
+            chatId = chatId, issuedAt = clock.now()
+        )
         repo.save(ticket); scheduler.syncQueue(desk.id); return repo.findById(ticket.id)!!
     }
 
     fun getQueue(deskId: String): List<Ticket> = repo.findByDeskId(deskId).sortedBy { it.scheduledStartTime }
     fun getActiveTickets(chatId: Long): List<Ticket> = repo.findActiveByChatId(chatId)
+    fun deleteAll() = repo.deleteAll()
 
     fun cancelByCustomer(ticketId: String, chatId: Long): Ticket? {
         val t = repo.findById(ticketId)?.takeIf { it.chatId == chatId && it.status != TicketStatus.COMPLETED && it.status != TicketStatus.CANCELLED } ?: return null

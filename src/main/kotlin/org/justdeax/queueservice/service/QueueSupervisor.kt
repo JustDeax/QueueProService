@@ -27,6 +27,6 @@ class QueueSupervisor(
     }
 
     fun checkTimeouts(): List<Ticket> = runCatching {
-        deskService.getAll().flatMap { progressionService.processTimeouts(it.id, timeoutMinutes) }
+        deskService.getAll().flatMap { progressionService.processTimeouts(it.id, it.maxWaitTimeMinutes) }
     }.getOrDefault(emptyList())
 }
