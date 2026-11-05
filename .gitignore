@@ -46,3 +46,4 @@ bin/
 
 ### Custom ###
 queue.db
+/metadata
