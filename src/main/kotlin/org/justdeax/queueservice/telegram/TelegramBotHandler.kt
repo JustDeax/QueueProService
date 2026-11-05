@@ -18,21 +18,29 @@ class TelegramBotHandler(
 
     fun handle(u: Update) {
         u.message()?.let { m ->
-            val cid = m.chat().id(); val txt = m.text().orEmpty()
-            if (txt.startsWith("/create") || txt == "/my_desk" || txt == "/desk" || txt == "/admin_delete_all") op.handleMsg(cid, txt)
+            val cid = m.chat().id(); val txt = m.text().orEmpty().trim()
+            val cmd = txt.substringBefore(" ").substringBefore("@").lowercase()
+            println("📥 [Telegram] Received from $cid: '$txt' (cmd: '$cmd')")
+            if (cmd in listOf("/create", "/create_desk", "/my_desk", "/desk", "/admin_delete_all")) op.handleMsg(cid, txt)
             else client.handleMsg(cid, txt)
         }
         u.callbackQuery()?.let { q ->
             bot.execute(AnswerCallbackQuery(q.id()))
             val cid = q.maybeInaccessibleMessage()?.chat()?.id() ?: q.from().id()
             val user = q.from()?.firstName() ?: q.from()?.username() ?: "User"
-            val username = q.from()?.username()
             val d = q.data().orEmpty()
-            if (d.startsWith("op_")) op.handleCb(cid, d) else client.handleCb(cid, d, user, username)
+            if (d.startsWith("op_")) op.handleCb(cid, d) else client.handleCb(cid, d, user, q.from()?.username())
         }
     }
 
     private fun send(cid: Long, text: String, kb: Keyboard? = null) {
-        bot.execute(SendMessage(cid, text).parseMode(ParseMode.Markdown).apply { if (kb != null) replyMarkup(kb) })
+        val req = SendMessage(cid, text).apply { if (kb != null) replyMarkup(kb) }
+        if (text.contains("`") || text.contains("*")) req.parseMode(ParseMode.Markdown)
+        val resp = bot.execute(req)
+        if (!resp.isOk) {
+            val retry = SendMessage(cid, text).apply { if (kb != null) replyMarkup(kb) }
+            val retryResp = bot.execute(retry)
+            if (!retryResp.isOk) System.err.println("❌ [Telegram API Error] Failed to send message to $cid: ${retryResp.errorCode()} - ${retryResp.description()}")
+        }
     }
 }

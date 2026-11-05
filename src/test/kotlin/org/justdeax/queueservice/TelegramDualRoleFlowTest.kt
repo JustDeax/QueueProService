@@ -49,6 +49,22 @@ class TelegramDualRoleFlowTest {
     }
 
     @Test
+    fun testNormalizedCommands() {
+        val cid = 999L
+        client.handleMsg(cid, "/start")
+        assertTrue(sent.last().second.contains("👋 Welcome to Service Pro Queue!"))
+
+        client.handleMsg(cid, "/start payload_123")
+        assertTrue(sent.last().second.contains("👋 Welcome to Service Pro Queue!"))
+
+        client.handleMsg(cid, "/help@ServiceBot")
+        assertTrue(sent.last().second.contains("/book - Browse and join a queue"))
+
+        client.handleMsg(cid, "/book@ServiceBot")
+        assertTrue(sent.last().second.contains("Choose which \"desk\" you would like to join the queue for."))
+    }
+
+    @Test
     fun testClientMultiDayBookingAndOperatorConsole() {
         val desk = deskService.register("Consultation", 30, ownerId = 100L)
         val clientId = 777L

@@ -12,16 +12,19 @@ class TelegramClientHandler(
     private val regFmt = DateTimeFormatter.ofPattern("HH:mm yyyy-MM-dd")
     private val arrFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
-    val helpText = "👋 Welcome to Service Pro Queue!\n\nCommands:\n/book - Browse and join a queue\n/my - View my active tickets\n/create_desk - Create my service desk\n/desk - Open desk operator control panel\n/admin_delete_all - Wipe all data from the server"
+    val helpText = "👋 Welcome to Service Pro Queue!\n\nCommands:\n/book - Browse and join a queue\n/my - View my active tickets\n/create_desk - Create my service desk\n/desk - Open desk operator control panel"
 
-    fun handleMsg(cid: Long, txt: String) = when (txt.trim()) {
-        "/start", "/help" -> send(cid, helpText, null)
-        "/book", "/desks" -> booking.catalog(cid)
-        "/my", "/my_tickets" -> ticketService.getActiveTickets(cid).takeIf { it.isNotEmpty() }?.forEach { t ->
-            val desk = deskService.getById(t.deskId)
-            send(cid, "Ticket #${t.number}\nDesk: \"${desk?.name ?: "Desk"}\"\nRegistered time: ${t.issuedAt.format(regFmt)}\nEstimated time for arrival: ${t.estimatedStartTime.format(arrFmt)}", TelegramKeyboardFactory.cancel(t.id))
-        } ?: send(cid, "ℹ️ You have no active tickets.", null)
-        else -> send(cid, helpText, null)
+    fun handleMsg(cid: Long, txt: String) {
+        val cmd = txt.trim().substringBefore(" ").substringBefore("@").lowercase()
+        when (cmd) {
+            "/start", "/help" -> send(cid, helpText, null)
+            "/book", "/desks" -> booking.catalog(cid)
+            "/my", "/my_tickets" -> ticketService.getActiveTickets(cid).takeIf { it.isNotEmpty() }?.forEach { t ->
+                val desk = deskService.getById(t.deskId)
+                send(cid, "Ticket #${t.number}\nDesk: \"${desk?.name ?: "Desk"}\"\nRegistered time: ${t.issuedAt.format(regFmt)}\nEstimated time for arrival: ${t.estimatedStartTime.format(arrFmt)}", TelegramKeyboardFactory.cancel(t.id))
+            } ?: send(cid, "ℹ️ You have no active tickets.", null)
+            else -> send(cid, helpText, null)
+        }
     }
 
     fun handleCb(cid: Long, d: String, user: String, username: String? = null) = when {

@@ -23,9 +23,15 @@ class TelegramQueueApp(
         val b = TelegramBot(token).also { bot = it }
         progression.addListener(TelegramNotificationListener(b, deskService))
         val handler = TelegramBotHandler(b, deskService, ticketService, scheduler, progression, clock)
-        b.setUpdatesListener { updates -> updates.forEach { handler.handle(it) }; UpdatesListener.CONFIRMED_UPDATES_ALL }
+        b.setUpdatesListener { updates ->
+            updates.forEach { u ->
+                runCatching { handler.handle(u) }
+                    .onFailure { e -> System.err.println("❌ [Telegram Error] Update processing error: ${e.message}") }
+            }
+            UpdatesListener.CONFIRMED_UPDATES_ALL
+        }
         supervisor.start()
-        println("🚀 Peer-to-Peer Smart Queue Bot is live! Long polling active.")
+        println("Queue Pro Service is live! Long polling active.")
     }
 
     fun stop() {
