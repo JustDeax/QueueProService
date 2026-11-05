@@ -31,7 +31,7 @@ class TelegramOperatorHandler(
     fun handleCb(cid: Long, d: String) = when {
         d.startsWith("op_call_") -> send(cid, when (val res = progression.callNext(d.removePrefix("op_call_"))) {
             is CallResult.Success -> "📢 Called #${res.ticket.number} (${res.ticket.clientName})"
-            is CallResult.DeskBusy -> "⚠️ Desk is currently busy."; else -> "ℹ️ Queue is empty."
+            is CallResult.DeskBusy -> "⚠️ Desk is currently busy."; else -> "Queue is empty."
         }, null)
         d.startsWith("op_serve_") -> progression.startServing(d.removePrefix("op_serve_"))?.let { send(cid, "▶️ Serving #${it.number}", null) } ?: send(cid, "⚠️ No called ticket.", null)
         d.startsWith("op_end_") || d.startsWith("op_comp_") -> (progression.completeServing(d.removePrefix("op_end_").removePrefix("op_comp_")))?.let { send(cid, "⏹ Completed serving #${it.number}", null) } ?: send(cid, "⚠️ No ticket being served.", null)

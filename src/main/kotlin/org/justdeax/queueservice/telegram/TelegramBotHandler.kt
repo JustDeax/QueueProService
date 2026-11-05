@@ -22,7 +22,7 @@ class TelegramBotHandler(
             val cmd = txt.substringBefore(" ").substringBefore("@").lowercase()
             println("📥 [Telegram] Received from $cid: '$txt' (cmd: '$cmd')")
             if (cmd in listOf("/create", "/create_desk", "/my_desk", "/desk", "/admin_delete_all")) op.handleMsg(cid, txt)
-            else client.handleMsg(cid, txt)
+            else client.handleMsg(cid, txt, m.from()?.firstName() ?: m.from()?.username() ?: "User", m.from()?.username())
         }
         u.callbackQuery()?.let { q ->
             bot.execute(AnswerCallbackQuery(q.id()))

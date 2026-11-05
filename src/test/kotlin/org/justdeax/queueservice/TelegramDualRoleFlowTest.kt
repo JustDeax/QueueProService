@@ -76,6 +76,37 @@ class TelegramDualRoleFlowTest {
     }
 
     @Test
+    fun testManualDateAndTimeTyping() {
+        val desk = deskService.register("Visa Express", 30, ownerId = 200L)
+        val cid = 1234L
+
+        client.handleCb(cid, "book_desk_${desk.id}", "David", "david_tg")
+        assertTrue(sent.last().second.contains("TYPE ANY DATE"))
+
+        client.handleMsg(cid, "invalid_date", "David", "david_tg")
+        assertTrue(sent.last().second.contains("Invalid date"))
+
+        client.handleMsg(cid, "11.07", "David", "david_tg")
+        assertTrue(sent.last().second.contains("TYPE ANY TIME"))
+
+        client.handleMsg(cid, "99:99", "David", "david_tg")
+        assertTrue(sent.last().second.contains("Invalid time"))
+
+        client.handleMsg(cid, "15:00", "David", "david_tg")
+        assertTrue(sent.last().second.contains("Confirmed"))
+        assertTrue(sent.last().second.contains("2026-11-07 15:00"))
+
+        val active = ticketService.getActiveTickets(cid)
+        assertEquals(1, active.size)
+        assertEquals(LocalDateTime.of(2026, 11, 7, 15, 0), active[0].scheduledStartTime)
+        assertEquals("@david_tg", active[0].clientUsername)
+
+        // Session cleared check: sending another text without step shows help
+        client.handleMsg(cid, "hello")
+        assertTrue(sent.last().second.contains("Commands:"))
+    }
+
+    @Test
     fun testClientMultiDayBookingAndOperatorConsole() {
         val desk = deskService.register("Consultation", 30, ownerId = 100L)
         val clientId = 777L
@@ -85,11 +116,11 @@ class TelegramDualRoleFlowTest {
 
         client.handleCb(clientId, "book_desk_${desk.id}", "Alice", "alice_tg")
         assertTrue(sent.last().second.contains("You would like to sign up for a slot at \"Consultation\"."))
-        assertTrue(sent.last().second.contains("Example: ("))
+        assertTrue(sent.last().second.contains("TYPE ANY DATE"))
 
         val tomorrow = clock.today().plusDays(1)
         client.handleCb(clientId, "book_date_${desk.id}_$tomorrow", "Alice", "alice_tg")
-        assertTrue(sent.last().second.contains("Please specify the time you would like to sign up for."))
+        assertTrue(sent.last().second.contains("TYPE ANY TIME"))
 
         val targetSlot = tomorrow.atTime(10, 0)
         client.handleCb(clientId, "book_slot_${desk.id}_$targetSlot", "Alice", "alice_tg")
