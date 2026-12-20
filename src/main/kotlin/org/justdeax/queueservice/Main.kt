@@ -4,7 +4,12 @@ import org.justdeax.queueservice.cli.CliApp
 import org.justdeax.queueservice.telegram.TelegramQueueApp
 
 fun main(args: Array<String>) {
-    val token = args.firstOrNull() ?: System.getenv("BOT_TOKEN")
+    val arg = args.firstOrNull()?.trim()
+    val token = when {
+        arg.equals("CLI", ignoreCase = true) -> null
+        !arg.isNullOrEmpty() -> arg
+        else -> System.getenv("BOT_TOKEN")?.trim()?.ifEmpty { null }
+    }
     if (!token.isNullOrBlank()) {
         val app = TelegramQueueApp(token)
         app.start()

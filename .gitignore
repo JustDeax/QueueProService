@@ -47,3 +47,4 @@ bin/
 ### Custom ###
 queue.db
 /metadata
+.env
