@@ -11,7 +11,7 @@ class TelegramClientHandler(
     val booking = TelegramBookingFlow(deskService, ticketService, scheduler, clock, send)
     private val regFmt = DateTimeFormatter.ofPattern("HH:mm yyyy-MM-dd")
     private val arrFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
-    val helpText = "👋 Welcome to Service Pro Queue!\n\nCommands:\n/book - Browse and join a queue\n/my - View my active tickets\n/create_desk - Create my service desk\n/desk - Open desk operator control panel\n/admin_delete_all - Wipe all data from the server"
+    val helpText = "👋 Welcome to Queue Pro Service!\n\nCommands:\n/book - Browse and join a queue\n/my - View my active tickets\n/create_desk - Create my service desk\n/desk - Open desk operator control panel\n/admin_delete_all - Wipe all data from the server"
 
     fun handleMsg(cid: Long, txt: String, user: String = "User", username: String? = null) {
         val raw = txt.trim()

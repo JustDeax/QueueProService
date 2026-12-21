@@ -63,10 +63,10 @@ class TelegramDualRoleFlowTest {
     fun testNormalizedCommands() {
         val cid = 999L
         client.handleMsg(cid, "/start")
-        assertTrue(sent.last().second.contains("👋 Welcome to Service Pro Queue!"))
+        assertTrue(sent.last().second.contains("👋 Welcome to Queue Pro Service!"))
 
         client.handleMsg(cid, "/start payload_123")
-        assertTrue(sent.last().second.contains("👋 Welcome to Service Pro Queue!"))
+        assertTrue(sent.last().second.contains("👋 Welcome to Queue Pro Service!"))
 
         client.handleMsg(cid, "/help@ServiceBot")
         assertTrue(sent.last().second.contains("/book - Browse and join a queue"))

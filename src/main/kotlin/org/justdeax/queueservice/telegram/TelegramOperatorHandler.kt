@@ -8,18 +8,18 @@ class TelegramOperatorHandler(
     private val deskService: DeskService, private val progression: QueueProgressionService,
     private val ticketService: TicketService, private val send: (Long, String, Keyboard?) -> Unit
 ) {
-    private val usage = "Usage: /create_desk <name> [opening hour - closing hour] [slot duration in minutes] [max wait time in minutes]\nExample: /create_desk Consultation 9:00-18:00 15 20"
+    private val usage = "Usage: /create_desk [name] [opening time - closing time] [slot duration in minutes] [max wait time in minutes]\nExample: /create_desk Consultation 9:00-18:00 15 20"
 
     fun handleMsg(cid: Long, txt: String) = when {
         txt.startsWith("/create") -> handleCreate(cid, txt.removePrefix("/create_desk").removePrefix("/create").trim())
         txt == "/my_desk" || txt == "/desk" -> showConsole(cid)
-        txt == "/admin_delete_all" -> { deskService.deleteAll(); ticketService.deleteAll(); send(cid, "🗑 All data has been deleted from the server.", null) }
+        txt == "/admin_delete_all" -> { deskService.deleteAll(); ticketService.deleteAll(); send(cid, "All data has been deleted from the server.", null) }
         else -> Unit
     }
 
     private fun handleCreate(cid: Long, raw: String) {
         val parsed = TelegramDeskParser.parse(raw) ?: return send(cid, usage, null)
-        if (deskService.getByOwnerId(cid) != null) return send(cid, "⚠️ You already own a desk. Use /desk to manage or delete it.", null)
+        if (deskService.getByOwnerId(cid) != null) return send(cid, "You already own a desk. Use /desk to manage or delete it.", null)
         val d = deskService.register(parsed.name, parsed.slotDur, cid, parsed.open, parsed.close, parsed.maxWait)
         sendDeskConsole(cid, d)
     }

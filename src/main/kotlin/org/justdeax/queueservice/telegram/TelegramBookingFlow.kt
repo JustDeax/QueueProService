@@ -17,7 +17,7 @@ class TelegramBookingFlow(
     fun catalog(cid: Long, page: Int = 1) {
         sessions.clear(cid)
         val desks = deskService.getAll(); val total = ((desks.size + 4) / 5).coerceAtLeast(1); val p = page.coerceIn(1, total)
-        val title = "👋 Welcome to Service Pro Queue!\n\nChoose which \"desk\" you would like to join the queue for.\n\nList of desks (Page $p/$total | Total: ${desks.size})"
+        val title = "Queue Pro Service\n\nChoose which \"desk\" you would like to join the queue for.\n\nList of desks (Page $p/$total | Total: ${desks.size})"
         send(cid, title, TelegramKeyboardFactory.deskCatalog(desks, p))
     }
 

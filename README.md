@@ -6,6 +6,11 @@ Physical waiting lines at university offices, clinics, and small service counter
 
 ## How it works
 
+|                     Clients                     |                    Operators                    |
+| :---------------------------------------------: | :---------------------------------------------: |
+| <img src="./screenshots/1.webp" height="350" /> | <img src="./screenshots/3.webp" height="350" /> |
+| <img src="./screenshots/2.webp" height="350" /> |                                                 |
+
 Both roles work inside the same bot.
 
 ### Clients
